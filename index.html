@@ -270,6 +270,11 @@
 
   .placeholder { color: var(--mut); }
 
+  /* checkbox tick box */
+  .cbox { width:15px; height:15px; flex:none; border:1px solid var(--line); border-radius:3px; background:var(--panel-2); position:relative; }
+  .cbox.on { background:var(--acc); border-color:var(--acc); }
+  .cbox.on::after { content:"✓"; position:absolute; inset:0; color:#1a1500; font-size:11px; line-height:15px; text-align:center; font-weight:700; }
+
   /* range slider dropdown */
   .range-pop { padding: 14px 12px; }
   input[type=range] { width: 100%; accent-color: var(--acc); }
@@ -340,7 +345,7 @@
 <header class="masthead">
   <p class="kicker">Specimen Cabinet · Field Guide N°1</p>
   <h1 class="title">Twenty dropdowns,<br><span>caught and pinned.</span></h1>
-  <p class="lede">A working collection of selection controls — native, custom, canvas-rendered, and a few unusual hybrids. Each specimen is labeled, tagged by difficulty, and reports its own state below the glass.</p>
+  <p class="lede">A working collection of selection controls — native, custom, and canvas-rendered. Every one is click-to-select: no typing, no free text. Each specimen is labeled, tagged by difficulty, and reports its own state below the glass.</p>
   <div class="meta-row">
     <span><b>20</b> specimens</span>
     <span><b>4</b> native · <b>16</b> custom</span>
@@ -390,21 +395,20 @@ const SPECIMENS = [
      s.appendChild(sel);
    }},
 
-  {no:'04', tag:'easy', t:'Datalist combo', d:'input + datalist',
+  {no:'04', tag:'easy', t:'Open listbox', d:'native select, size=5',
    build:(s,card)=>{
-     const inp=el('input','dd-search'); inp.setAttribute('list','dl04'); inp.placeholder='type or pick a city…'; inp.style.marginBottom='0';
-     const dl=el('datalist'); dl.id='dl04';
-     ['Reykjavik','Ljubljana','Valparaíso','Kyoto','Tbilisi','Hobart'].forEach(c=>dl.appendChild(el('option',null,c)));
-     inp.oninput=()=>readout(card,inp.value);
-     s.append(inp,dl);
+     const sel=el('select','multi'); sel.size=5;
+     ['Reykjavik','Ljubljana','Valparaíso','Kyoto','Tbilisi','Hobart'].forEach(c=>sel.appendChild(el('option',null,c)));
+     sel.onchange=()=>readout(card,sel.value);
+     s.appendChild(sel);
    }},
 
   {no:'05', tag:'easy', t:'Custom single', d:'div-based listbox',
    build:(s,card)=>buildCustom(s,card,['Mercury','Venus','Earth','Mars','Jupiter'],false)},
 
-  {no:'06', tag:'med', t:'Searchable', d:'filter on type',
-   build:(s,card)=>buildSearch(s,card,
-     ['Albatross','Bittern','Cormorant','Dunlin','Egret','Fulmar','Godwit','Heron','Ibis','Jacana','Kestrel','Lapwing'])},
+  {no:'06', tag:'med', t:'Scrollable long list', d:'scroll + click, no filter',
+   build:(s,card)=>buildScrollList(s,card,
+     ['Albatross','Bittern','Cormorant','Dunlin','Egret','Fulmar','Godwit','Heron','Ibis','Jacana','Kestrel','Lapwing','Merganser','Nightjar','Osprey','Plover','Quail','Razorbill'])},
 
   {no:'07', tag:'med', t:'Multi + chips', d:'tag tokens',
    build:(s,card)=>buildMulti(s,card,['React','Vue','Svelte','Solid','Qwik','Astro','Lit'])},
@@ -452,8 +456,8 @@ const SPECIMENS = [
   {no:'18', tag:'med', t:'Avatar select', d:'rich rows',
    build:(s,card)=>buildAvatar(s,card)},
 
-  {no:'19', tag:'hard', t:'Tag input', d:'add + remove tokens',
-   build:(s,card)=>buildTagInput(s,card)},
+  {no:'19', tag:'hard', t:'Checkbox multi-select', d:'tick rows, no typing',
+   build:(s,card)=>buildCheckbox(s,card,['Backup','Encryption','Audit log','SSO','2FA','Webhooks'])},
 
   {no:'20', tag:'hard', t:'Canvas wheel', d:'scrollable picker',
    build:(s,card)=>buildCanvasWheel(s,card)},
@@ -492,22 +496,21 @@ function buildCustom(stage,card,opts,multi,prefix){
   wireToggle(dd,btn,menu);
 }
 
-/* ============ searchable ============ */
-function buildSearch(stage,card,opts){
+/* ============ scrollable long list (no typing) ============ */
+function buildScrollList(stage,card,opts){
   const dd=el('div','dd');
-  const btn=el('button','dd-btn',`<span class="lbl placeholder">Search birds…</span><span class="chev"></span>`); btn.type='button';
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Pick a bird…</span><span class="chev"></span>`); btn.type='button';
   const menu=el('div','dd-menu');
-  const search=el('input','dd-search'); search.placeholder='filter…';
-  const list=el('div'); menu.append(search,list);
-  function render(f){list.innerHTML='';opts.filter(o=>o.toLowerCase().includes(f.toLowerCase())).forEach(o=>{
+  opts.forEach(o=>{
     const opt=el('div','dd-opt',`<span>${o}</span><span class="tick">✓</span>`);
-    opt.onclick=()=>{btn.querySelector('.lbl').outerHTML=`<span class="lbl">${o}</span>`;close();readout(card,o);};
-    list.appendChild(opt);});
-    if(!list.children.length)list.innerHTML='<div class="dd-opt" style="color:var(--mut)">no matches</div>';}
-  render('');
-  search.oninput=()=>render(search.value);
+    opt.onclick=()=>{
+      menu.querySelectorAll('.dd-opt').forEach(x=>x.setAttribute('aria-selected','false'));
+      opt.setAttribute('aria-selected','true');
+      btn.querySelector('.lbl').outerHTML=`<span class="lbl">${o}</span>`;close();readout(card,o);};
+    menu.appendChild(opt);
+  });
   dd.append(btn,menu); stage.appendChild(dd);
-  wireToggle(dd,btn,menu,()=>{search.value='';render('');setTimeout(()=>search.focus(),30);});
+  wireToggle(dd,btn,menu);
 }
 
 /* ============ multi + chips ============ */
@@ -682,21 +685,24 @@ function buildAvatar(stage,card){
   dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
 }
 
-/* ============ tag input ============ */
-function buildTagInput(stage,card){
+/* ============ checkbox multi-select (no typing) ============ */
+function buildCheckbox(stage,card,opts){
   const dd=el('div','dd');
-  const box=el('div','dd-btn');box.style.cssText='flex-wrap:wrap;min-height:44px;cursor:text;padding-right:12px';
-  const chips=el('span','chips');
-  const inp=el('input');inp.placeholder='add tag…';inp.style.cssText='flex:1;min-width:80px;background:none;border:none;color:var(--ink);outline:none;font-size:14px';
-  const tags=new Set();
-  function add(v){v=v.trim();if(!v||tags.has(v))return;tags.add(v);render();}
-  function render(){chips.innerHTML='';tags.forEach(t=>{const c=el('span','chip');c.innerHTML=`${t}<button>×</button>`;
-    c.querySelector('button').onclick=()=>{tags.delete(t);render();};chips.appendChild(c);});
-    readout(card,[...tags].join(', ')||'empty');}
-  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(inp.value);inp.value='';}
-    if(e.key==='Backspace'&&!inp.value&&tags.size){const last=[...tags].pop();tags.delete(last);render();}};
-  box.onclick=()=>inp.focus();
-  box.append(chips,inp);dd.appendChild(box);stage.appendChild(dd);
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Select features…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu');const sel=new Set();
+  opts.forEach(o=>{
+    const opt=el('div','dd-opt');
+    opt.innerHTML=`<span class="cbox" aria-hidden="true"></span><span>${o}</span>`;
+    opt.onclick=(e)=>{e.stopPropagation(); sel.has(o)?sel.delete(o):sel.add(o);
+      opt.setAttribute('aria-selected',sel.has(o));
+      opt.querySelector('.cbox').classList.toggle('on',sel.has(o));sync();};
+    menu.appendChild(opt);
+  });
+  function sync(){const lbl=btn.querySelector('.lbl');
+    if(!sel.size){lbl.outerHTML=`<span class="lbl placeholder">Select features…</span>`;}
+    else{lbl.outerHTML=`<span class="lbl">${sel.size} selected</span>`;}
+    readout(card,[...sel].join(', ')||'none');}
+  dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
 }
 
 /* ============ canvas wheel ============ */
