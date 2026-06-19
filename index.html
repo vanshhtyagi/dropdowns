@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Specimen Cabinet — 20 Dropdowns</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #171a21;
+    --panel-2: #1d212a;
+    --line: #2a2f3a;
+    --ink: #e8eaf0;
+    --mut: #8b93a7;
+    --acc: #ffd24a;
+    --acc-2: #5ad1c4;
+    --danger: #ff6b6b;
+    --mono: "SFMono-Regular", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(90,209,196,0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(255,210,74,0.05), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  a { color: var(--acc-2); }
+
+  /* ---------- Header ---------- */
+  header.masthead {
+    padding: 64px 28px 40px;
+    max-width: 1240px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--acc);
+    margin: 0 0 18px;
+  }
+  h1.title {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: clamp(34px, 6vw, 68px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+  }
+  h1.title span { color: var(--mut); font-weight: 300; }
+  .lede {
+    max-width: 620px;
+    color: var(--mut);
+    font-size: 16px;
+    margin: 0;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .meta-row b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Grid ---------- */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 28px 120px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 22px;
+    align-items: start;
+  }
+
+  .specimen {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 20px 24px;
+    position: relative;
+    min-height: 200px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .specimen:hover { border-color: #3a4150; }
+  .specimen-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .specimen-no {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--acc);
+    letter-spacing: 0.1em;
+  }
+  .specimen-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mut);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+  .specimen-tag.hard { color: var(--danger); border-color: rgba(255,107,107,0.35); }
+  .specimen-tag.med { color: var(--acc); border-color: rgba(255,210,74,0.3); }
+  .specimen h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 8px 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .specimen p.desc {
+    font-size: 12.5px;
+    color: var(--mut);
+    margin: 0 0 18px;
+    font-family: var(--mono);
+  }
+  .stage { position: relative; }
+  .readout {
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--acc-2);
+    min-height: 16px;
+    word-break: break-word;
+  }
+  .readout::before { content: "→ "; color: var(--mut); }
+
+  /* ---------- Generic field ---------- */
+  label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 6px; font-family: var(--mono); }
+
+  /* 01 native */
+  select.native {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  select.native:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* 02 native multi */
+  select.multi {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 6px;
+    font-size: 13px;
+    font-family: var(--sans);
+  }
+  select.multi option { padding: 6px 8px; border-radius: 4px; }
+
+  /* 03 optgroup styled */
+  select.grp { width:100%; background:var(--panel-2); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); padding:11px 12px; font-size:14px; }
+
+  /* ---------- Custom dropdown base ---------- */
+  .dd { position: relative; width: 100%; user-select: none; }
+  .dd-btn {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 11px 38px 11px 12px;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    font-family: var(--sans);
+  }
+  .dd-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .dd-btn .chev {
+    position: absolute; right: 12px; top: 50%;
+    width: 9px; height: 9px;
+    border-right: 2px solid var(--mut);
+    border-bottom: 2px solid var(--mut);
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 0.2s;
+  }
+  .dd.open .dd-btn .chev { transform: translateY(-35%) rotate(-135deg); }
+  .dd-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0; right: 0;
+    background: #11141a;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    padding: 6px;
+    z-index: 40;
+    max-height: 260px;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+    pointer-events: none;
+    transition: opacity 0.16s, transform 0.16s;
+  }
+  .dd.open .dd-menu { opacity: 1; transform: none; pointer-events: auto; }
+  .dd-opt {
+    padding: 9px 10px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .dd-opt:hover, .dd-opt.active { background: var(--panel); }
+  .dd-opt[aria-selected="true"] { color: var(--acc); }
+  .dd-opt .tick { margin-left: auto; opacity: 0; color: var(--acc); }
+  .dd-opt[aria-selected="true"] .tick { opacity: 1; }
+
+  .swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; border: 1px solid rgba(255,255,255,0.15); }
+  .flag { font-size: 16px; }
+
+  /* search input inside menu */
+  .dd-search {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+  .dd-search:focus { outline: 1px solid var(--acc); }
+
+  /* tags / multiselect chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    background: rgba(90,209,196,0.12);
+    border: 1px solid rgba(90,209,196,0.3);
+    color: var(--acc-2);
+    border-radius: 100px;
+    padding: 2px 8px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip button { background: none; border: none; color: inherit; cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
+
+  .placeholder { color: var(--mut); }
+
+  /* range slider dropdown */
+  .range-pop { padding: 14px 12px; }
+  input[type=range] { width: 100%; accent-color: var(--acc); }
+
+  /* color grid */
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .color-cell { aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 2px solid transparent; }
+  .color-cell.sel { border-color: var(--ink); }
+
+  /* canvas */
+  canvas { display: block; border-radius: var(--radius); cursor: pointer; }
+  .canvas-wrap { position: relative; }
+  .canvas-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    z-index: 30;
+    display: none;
+  }
+  .canvas-menu.open { display: block; }
+
+  /* split button */
+  .split { display: flex; }
+  .split .main-act {
+    flex: 1; background: var(--acc); color: #1a1500; border: none;
+    border-radius: var(--radius) 0 0 var(--radius); padding: 11px;
+    font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+  .split .arrow-act {
+    background: #d9b23e; color: #1a1500; border: none;
+    border-left: 1px solid rgba(0,0,0,0.2);
+    border-radius: 0 var(--radius) var(--radius) 0; padding: 0 12px; cursor: pointer;
+  }
+
+  /* menubar / cascading */
+  .casc-sub { position: relative; }
+  .casc-sub > .dd-opt::after {
+    content: "›"; margin-left: auto; color: var(--mut);
+  }
+  .casc-flyout {
+    position: absolute; left: calc(100% + 4px); top: -6px;
+    background: #11141a; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 6px; min-width: 150px; display: none;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+  }
+  .casc-sub:hover .casc-flyout { display: block; }
+
+  /* stepper / quantity dropdown */
+  .qty-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; }
+  .qty-row button { width: 26px; height: 26px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); cursor: pointer; font-size: 16px; }
+
+  /* date select */
+  .date-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+  /* footer */
+  footer {
+    max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px; color: var(--mut);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="kicker">Specimen Cabinet · Field Guide N°1</p>
+  <h1 class="title">Twenty dropdowns,<br><span>caught and pinned.</span></h1>
+  <p class="lede">A working collection of selection controls — native, custom, canvas-rendered, and a few unusual hybrids. Each specimen is labeled, tagged by difficulty, and reports its own state below the glass.</p>
+  <div class="meta-row">
+    <span><b>20</b> specimens</span>
+    <span><b>4</b> native · <b>16</b> custom</span>
+    <span>keyboard + a11y aware</span>
+    <span id="clock"></span>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  <span>Specimen Cabinet — static build, no dependencies.</span>
+  <span>Deploy: <b style="color:var(--ink)">vercel --prod</b></span>
+</footer>
+
+<script>
+/* ============ helpers ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
+function readout(card, txt){ const r = card.querySelector('.readout'); if(r) r.textContent = txt; }
+
+const SPECIMENS = [
+  {no:'01', tag:'easy', t:'Native select', d:'select element',
+   build:(s,card)=>{
+     const sel = el('select','native');
+     ['— choose —','Graphite','Cobalt','Vermilion','Sage'].forEach((o,i)=>{
+       const op=el('option',null,o); if(i===0){op.disabled=true;op.selected=true;} sel.appendChild(op);
+     });
+     sel.onchange=()=>readout(card,sel.value);
+     s.appendChild(sel);
+   }},
+
+  {no:'02', tag:'easy', t:'Native multi-select', d:'multiple attribute',
+   build:(s,card)=>{
+     const sel=el('select','multi'); sel.multiple=true; sel.size=5;
+     ['Helium','Neon','Argon','Krypton','Xenon','Radon'].forEach(o=>sel.appendChild(el('option',null,o)));
+     sel.onchange=()=>{const v=[...sel.selectedOptions].map(o=>o.value); readout(card, v.join(', ')||'none');};
+     s.appendChild(sel);
+   }},
+
+  {no:'03', tag:'easy', t:'Grouped native', d:'optgroup',
+   build:(s,card)=>{
+     const sel=el('select','grp');
+     const groups={Fruit:['Quince','Lychee','Persimmon'],Veg:['Fennel','Endive','Kohlrabi']};
+     for(const g in groups){const og=el('optgroup');og.label=g;groups[g].forEach(x=>og.appendChild(el('option',null,x)));sel.appendChild(og);}
+     sel.onchange=()=>readout(card,sel.value);
+     s.appendChild(sel);
+   }},
+
+  {no:'04', tag:'easy', t:'Datalist combo', d:'input + datalist',
+   build:(s,card)=>{
+     const inp=el('input','dd-search'); inp.setAttribute('list','dl04'); inp.placeholder='type or pick a city…'; inp.style.marginBottom='0';
+     const dl=el('datalist'); dl.id='dl04';
+     ['Reykjavik','Ljubljana','Valparaíso','Kyoto','Tbilisi','Hobart'].forEach(c=>dl.appendChild(el('option',null,c)));
+     inp.oninput=()=>readout(card,inp.value);
+     s.append(inp,dl);
+   }},
+
+  {no:'05', tag:'easy', t:'Custom single', d:'div-based listbox',
+   build:(s,card)=>buildCustom(s,card,['Mercury','Venus','Earth','Mars','Jupiter'],false)},
+
+  {no:'06', tag:'med', t:'Searchable', d:'filter on type',
+   build:(s,card)=>buildSearch(s,card,
+     ['Albatross','Bittern','Cormorant','Dunlin','Egret','Fulmar','Godwit','Heron','Ibis','Jacana','Kestrel','Lapwing'])},
+
+  {no:'07', tag:'med', t:'Multi + chips', d:'tag tokens',
+   build:(s,card)=>buildMulti(s,card,['React','Vue','Svelte','Solid','Qwik','Astro','Lit'])},
+
+  {no:'08', tag:'med', t:'Color swatch', d:'visual options',
+   build:(s,card)=>{
+     const colors=[['Graphite','#3a3f4b'],['Cobalt','#3b6ef5'],['Vermilion','#e34a3a'],['Sage','#8aa67a'],['Amber','#ffb020'],['Plum','#8b5fbf']];
+     buildCustom(s,card,colors.map(c=>c[0]),false,(name)=>{
+       const c=colors.find(x=>x[0]===name); return `<span class="swatch" style="background:${c[1]}"></span>`;
+     });
+   }},
+
+  {no:'09', tag:'med', t:'Country + flags', d:'emoji + code',
+   build:(s,card)=>{
+     const data=[['🇮🇸','Iceland'],['🇯🇵','Japan'],['🇧🇷','Brazil'],['🇬🇪','Georgia'],['🇦🇺','Australia'],['🇰🇪','Kenya']];
+     buildCustom(s,card,data.map(d=>d[1]),false,(name)=>{
+       const f=data.find(x=>x[1]===name); return `<span class="flag">${f[0]}</span>`;
+     });
+   }},
+
+  {no:'10', tag:'hard', t:'Canvas radial', d:'rendered on <canvas>',
+   build:(s,card)=>buildCanvasRadial(s,card)},
+
+  {no:'11', tag:'hard', t:'Canvas list', d:'hit-tested rows',
+   build:(s,card)=>buildCanvasList(s,card,['Dawn','Noon','Dusk','Midnight','Aurora'])},
+
+  {no:'12', tag:'med', t:'Range popover', d:'slider in menu',
+   build:(s,card)=>buildRange(s,card)},
+
+  {no:'13', tag:'med', t:'Quantity stepper', d:'+ / − in dropdown',
+   build:(s,card)=>buildQty(s,card)},
+
+  {no:'14', tag:'med', t:'Split button', d:'default + menu',
+   build:(s,card)=>buildSplit(s,card)},
+
+  {no:'15', tag:'hard', t:'Cascading menu', d:'nested flyouts',
+   build:(s,card)=>buildCascade(s,card)},
+
+  {no:'16', tag:'med', t:'Color grid picker', d:'grid popover',
+   build:(s,card)=>buildColorGrid(s,card)},
+
+  {no:'17', tag:'hard', t:'Date select', d:'Y / M / D combo',
+   build:(s,card)=>buildDate(s,card)},
+
+  {no:'18', tag:'med', t:'Avatar select', d:'rich rows',
+   build:(s,card)=>buildAvatar(s,card)},
+
+  {no:'19', tag:'hard', t:'Tag input', d:'add + remove tokens',
+   build:(s,card)=>buildTagInput(s,card)},
+
+  {no:'20', tag:'hard', t:'Canvas wheel', d:'scrollable picker',
+   build:(s,card)=>buildCanvasWheel(s,card)},
+];
+
+/* ============ render cards ============ */
+const grid = $('#grid');
+SPECIMENS.forEach(sp=>{
+  const card = el('article','specimen');
+  const tagCls = sp.tag==='hard'?'hard':sp.tag==='med'?'med':'';
+  card.innerHTML =
+    `<div class="specimen-head"><span class="specimen-no">${sp.no}</span><span class="specimen-tag ${tagCls}">${sp.tag}</span></div>
+     <h2>${sp.t}</h2><p class="desc">${sp.d}</p>
+     <div class="stage"></div><div class="readout"></div>`;
+  grid.appendChild(card);
+  sp.build(card.querySelector('.stage'), card);
+});
+
+/* ============ custom single ============ */
+function buildCustom(stage,card,opts,multi,prefix){
+  const dd=el('div','dd'); dd.tabIndex=-1;
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Select…</span><span class="chev"></span>`);
+  btn.type='button'; btn.setAttribute('aria-haspopup','listbox');
+  const menu=el('div','dd-menu'); menu.setAttribute('role','listbox');
+  let sel=null;
+  opts.forEach(o=>{
+    const opt=el('div','dd-opt'); opt.setAttribute('role','option');
+    opt.innerHTML=`${prefix?prefix(o):''}<span>${o}</span><span class="tick">✓</span>`;
+    opt.onclick=()=>{sel=o; menu.querySelectorAll('.dd-opt').forEach(x=>x.setAttribute('aria-selected','false'));
+      opt.setAttribute('aria-selected','true');
+      btn.querySelector('.lbl').outerHTML=`<span class="lbl">${prefix?prefix(o):''}${o}</span>`;
+      close(); readout(card,o);};
+    menu.appendChild(opt);
+  });
+  dd.append(btn,menu); stage.appendChild(dd);
+  wireToggle(dd,btn,menu);
+}
+
+/* ============ searchable ============ */
+function buildSearch(stage,card,opts){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Search birds…</span><span class="chev"></span>`); btn.type='button';
+  const menu=el('div','dd-menu');
+  const search=el('input','dd-search'); search.placeholder='filter…';
+  const list=el('div'); menu.append(search,list);
+  function render(f){list.innerHTML='';opts.filter(o=>o.toLowerCase().includes(f.toLowerCase())).forEach(o=>{
+    const opt=el('div','dd-opt',`<span>${o}</span><span class="tick">✓</span>`);
+    opt.onclick=()=>{btn.querySelector('.lbl').outerHTML=`<span class="lbl">${o}</span>`;close();readout(card,o);};
+    list.appendChild(opt);});
+    if(!list.children.length)list.innerHTML='<div class="dd-opt" style="color:var(--mut)">no matches</div>';}
+  render('');
+  search.oninput=()=>render(search.value);
+  dd.append(btn,menu); stage.appendChild(dd);
+  wireToggle(dd,btn,menu,()=>{search.value='';render('');setTimeout(()=>search.focus(),30);});
+}
+
+/* ============ multi + chips ============ */
+function buildMulti(stage,card,opts){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Pick frameworks…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu');const sel=new Set();
+  opts.forEach(o=>{const opt=el('div','dd-opt',`<span>${o}</span><span class="tick">✓</span>`);
+    opt.onclick=(e)=>{e.stopPropagation(); sel.has(o)?sel.delete(o):sel.add(o);
+      opt.setAttribute('aria-selected',sel.has(o));sync();};
+    menu.appendChild(opt);});
+  function sync(){const lbl=btn.querySelector('.lbl');
+    if(!sel.size){lbl.outerHTML=`<span class="lbl placeholder">Pick frameworks…</span>`;}
+    else{const chips=[...sel].map(x=>`<span class="chip">${x}</span>`).join('');
+      lbl.outerHTML=`<span class="lbl"><span class="chips">${chips}</span></span>`;}
+    readout(card,[...sel].join(', ')||'none');}
+  dd.append(btn,menu); stage.appendChild(dd);
+  wireToggle(dd,btn,menu);
+}
+
+/* ============ canvas radial ============ */
+function buildCanvasRadial(stage,card){
+  const wrap=el('div','canvas-wrap');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Open dial…</span><span class="chev"></span>`);btn.type='button';
+  const cv=el('canvas');cv.width=300;cv.height=300;cv.style.width='100%';cv.style.marginTop='6px';cv.style.display='none';
+  const items=['N','NE','E','SE','S','SW','W','NW'];const ctx=cv.getContext('2d');let hover=-1;
+  function draw(){const w=cv.width,h=cv.height,cx=w/2,cy=h/2,r=120,ir=44;
+    ctx.clearRect(0,0,w,h);
+    items.forEach((it,i)=>{const a0=(i/items.length)*Math.PI*2-Math.PI/2-Math.PI/items.length;
+      const a1=a0+(Math.PI*2/items.length);
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();
+      ctx.fillStyle=hover===i?'#2a3340':'#1d212a';ctx.fill();
+      ctx.strokeStyle='#2a2f3a';ctx.stroke();
+      const am=(a0+a1)/2;ctx.fillStyle=hover===i?'#ffd24a':'#e8eaf0';
+      ctx.font='13px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(it,cx+Math.cos(am)*(r*0.7),cy+Math.sin(am)*(r*0.7));});
+    ctx.beginPath();ctx.arc(cx,cy,ir,0,Math.PI*2);ctx.fillStyle='#11141a';ctx.fill();ctx.strokeStyle='#2a2f3a';ctx.stroke();
+    ctx.fillStyle='#8b93a7';ctx.font='11px monospace';ctx.fillText('DIAL',cx,cy);}
+  function idxAt(x,y){const cx=cv.width/2,cy=cv.height/2;const dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy);
+    if(d<44||d>120)return -1;let a=Math.atan2(dy,dx)+Math.PI/2+Math.PI/items.length;if(a<0)a+=Math.PI*2;
+    return Math.floor(a/(Math.PI*2/items.length))%items.length;}
+  cv.onmousemove=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*(cv.width/r.width);const y=(e.clientY-r.top)*(cv.height/r.height);hover=idxAt(x,y);draw();};
+  cv.onmouseleave=()=>{hover=-1;draw();};
+  cv.onclick=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*(cv.width/r.width);const y=(e.clientY-r.top)*(cv.height/r.height);
+    const i=idxAt(x,y);if(i>=0){btn.querySelector('.lbl').outerHTML=`<span class="lbl">Heading ${items[i]}</span>`;readout(card,items[i]);cv.style.display='none';dd.classList.remove('open');}};
+  const dd=el('div','dd');btn.onclick=()=>{const o=cv.style.display==='none';cv.style.display=o?'block':'none';dd.classList.toggle('open',o);if(o)draw();};
+  dd.append(btn,cv);wrap.appendChild(dd);stage.appendChild(wrap);draw();
+}
+
+/* ============ canvas list ============ */
+function buildCanvasList(stage,card,items){
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Time of day…</span><span class="chev"></span>`);btn.type='button';
+  const cv=el('canvas');const rowH=40;cv.width=300;cv.height=rowH*items.length;cv.style.width='100%';cv.style.marginTop='6px';cv.style.display='none';
+  const ctx=cv.getContext('2d');let hover=-1;
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);items.forEach((it,i)=>{
+    ctx.fillStyle=hover===i?'#2a3340':'#11141a';ctx.fillRect(0,i*rowH,cv.width,rowH);
+    ctx.strokeStyle='#2a2f3a';ctx.strokeRect(0,i*rowH,cv.width,rowH);
+    ctx.fillStyle=hover===i?'#ffd24a':'#e8eaf0';ctx.font='14px sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';
+    ctx.fillText(it,16,i*rowH+rowH/2);});}
+  cv.onmousemove=e=>{const r=cv.getBoundingClientRect();hover=Math.floor((e.clientY-r.top)*(cv.height/r.height)/rowH);draw();};
+  cv.onmouseleave=()=>{hover=-1;draw();};
+  cv.onclick=e=>{const r=cv.getBoundingClientRect();const i=Math.floor((e.clientY-r.top)*(cv.height/r.height)/rowH);
+    if(items[i]){btn.querySelector('.lbl').outerHTML=`<span class="lbl">${items[i]}</span>`;readout(card,items[i]);cv.style.display='none';dd.classList.remove('open');}};
+  const dd=el('div','dd');btn.onclick=()=>{const o=cv.style.display==='none';cv.style.display=o?'block':'none';dd.classList.toggle('open',o);if(o)draw();};
+  dd.append(btn,cv);stage.appendChild(dd);draw();
+}
+
+/* ============ range popover ============ */
+function buildRange(stage,card){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl">Budget: $50</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu range-pop');
+  const r=el('input');r.type='range';r.min=0;r.max=200;r.value=50;
+  const out=el('div',null,'$50');out.style.cssText='font-family:var(--mono);color:var(--acc);margin-top:8px;text-align:center';
+  r.oninput=()=>{out.textContent='$'+r.value;btn.querySelector('.lbl').textContent='Budget: $'+r.value;readout(card,'$'+r.value);};
+  menu.append(r,out);dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ quantity stepper ============ */
+function buildQty(stage,card){
+  const dd=el('div','dd');let n=1;
+  const btn=el('button','dd-btn',`<span class="lbl">Qty: 1</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu');
+  ['Standard','Express','Overnight'].forEach(mode=>{
+    const row=el('div','qty-row');row.innerHTML=`<span>${mode}</span>`;
+    const ctrl=el('div');ctrl.style.cssText='display:flex;gap:8px;align-items:center';
+    const minus=el('button',null,'−'),val=el('span',null,'0'),plus=el('button',null,'+');
+    val.style.cssText='font-family:var(--mono);min-width:20px;text-align:center';
+    minus.onclick=e=>{e.stopPropagation();val.textContent=Math.max(0,+val.textContent-1);upd();};
+    plus.onclick=e=>{e.stopPropagation();val.textContent=+val.textContent+1;upd();};
+    ctrl.append(minus,val,plus);row.appendChild(ctrl);menu.appendChild(row);
+  });
+  function upd(){const rows=[...menu.querySelectorAll('.qty-row')];const parts=rows.map(r=>{
+    const name=r.firstChild.textContent;const v=r.querySelector('span:nth-child(2)')?r.querySelectorAll('span')[1].textContent:'0';return +v?`${name}×${v}`:null;}).filter(Boolean);
+    const total=rows.reduce((a,r)=>a+ +r.querySelectorAll('span')[1].textContent,0);
+    btn.querySelector('.lbl').textContent='Qty: '+total;readout(card,parts.join(', ')||'empty');}
+  dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ split button ============ */
+function buildSplit(stage,card){
+  const dd=el('div','dd');
+  const split=el('div','split');
+  const main=el('button','main-act',null);main.textContent='Commit';main.type='button';
+  const arrow=el('button','arrow-act','▾');arrow.type='button';
+  main.onclick=()=>readout(card,'Commit (default)');
+  split.append(main,arrow);
+  const menu=el('div','dd-menu');
+  ['Commit','Commit & push','Amend','Stash'].forEach(a=>{
+    const o=el('div','dd-opt',`<span>${a}</span>`);o.onclick=()=>{main.textContent=a;readout(card,a);close();};menu.appendChild(o);});
+  dd.append(split,menu);stage.appendChild(dd);wireToggle(dd,arrow,menu);
+}
+
+/* ============ cascade ============ */
+function buildCascade(stage,card){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Insert…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu');
+  const tree={Shape:['Circle','Square','Arrow'],Media:['Image','Video','Audio'],Code:['Block','Inline']};
+  for(const k in tree){
+    const sub=el('div','casc-sub');
+    const head=el('div','dd-opt',`<span>${k}</span>`);
+    const fly=el('div','casc-flyout');
+    tree[k].forEach(leaf=>{const o=el('div','dd-opt',`<span>${leaf}</span>`);
+      o.onclick=()=>{btn.querySelector('.lbl').outerHTML=`<span class="lbl">${k} › ${leaf}</span>`;readout(card,`${k}/${leaf}`);close();};
+      fly.appendChild(o);});
+    sub.append(head,fly);menu.appendChild(sub);
+  }
+  dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ color grid ============ */
+function buildColorGrid(stage,card){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Pick a color…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu range-pop');
+  const grid=el('div','color-grid');
+  const hues=['#e34a3a','#ff8c42','#ffd24a','#8aa67a','#5ad1c4','#3b6ef5','#8b5fbf','#d65db1','#3a3f4b','#9a8478','#5b8c5a','#c44569'];
+  hues.forEach(h=>{const c=el('div','color-cell');c.style.background=h;
+    c.onclick=()=>{grid.querySelectorAll('.color-cell').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+      btn.querySelector('.lbl').outerHTML=`<span class="lbl"><span class="swatch" style="background:${h}"></span>${h}</span>`;readout(card,h);close();};
+    grid.appendChild(c);});
+  menu.appendChild(grid);dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ date select ============ */
+function buildDate(stage,card){
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Set date…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu range-pop');
+  const grid=el('div','date-grid');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mkSel=(arr)=>{const s=el('select','grp');s.style.padding='8px';arr.forEach(a=>s.appendChild(el('option',null,a)));return s;};
+  const dS=mkSel([...Array(31)].map((_,i)=>i+1)),mS=mkSel(months),yS=mkSel([...Array(6)].map((_,i)=>2026-i));
+  grid.append(dS,mS,yS);
+  const apply=el('button','main-act','Apply');apply.style.cssText='margin-top:10px;width:100%;border-radius:6px;font-weight:700';
+  apply.onclick=()=>{const v=`${dS.value} ${mS.value} ${yS.value}`;btn.querySelector('.lbl').outerHTML=`<span class="lbl">${v}</span>`;readout(card,v);close();};
+  menu.append(grid,apply);dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ avatar ============ */
+function buildAvatar(stage,card){
+  const people=[['AR','Avery Reyes','Design'],['KT','Kai Tran','Eng'],['MO','Mara Oyelaran','Product'],['JF','Jonas Frei','Data']];
+  const dd=el('div','dd');
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Assign to…</span><span class="chev"></span>`);btn.type='button';
+  const menu=el('div','dd-menu');
+  people.forEach(p=>{const o=el('div','dd-opt');
+    o.innerHTML=`<span class="swatch" style="width:26px;height:26px;border-radius:50%;background:#3b6ef5;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-family:var(--mono)">${p[0]}</span>
+      <span style="display:flex;flex-direction:column"><span>${p[1]}</span><span style="font-size:11px;color:var(--mut)">${p[2]}</span></span>`;
+    o.onclick=()=>{btn.querySelector('.lbl').outerHTML=`<span class="lbl">${p[1]}</span>`;readout(card,p[1]+' · '+p[2]);close();};
+    menu.appendChild(o);});
+  dd.append(btn,menu);stage.appendChild(dd);wireToggle(dd,btn,menu);
+}
+
+/* ============ tag input ============ */
+function buildTagInput(stage,card){
+  const dd=el('div','dd');
+  const box=el('div','dd-btn');box.style.cssText='flex-wrap:wrap;min-height:44px;cursor:text;padding-right:12px';
+  const chips=el('span','chips');
+  const inp=el('input');inp.placeholder='add tag…';inp.style.cssText='flex:1;min-width:80px;background:none;border:none;color:var(--ink);outline:none;font-size:14px';
+  const tags=new Set();
+  function add(v){v=v.trim();if(!v||tags.has(v))return;tags.add(v);render();}
+  function render(){chips.innerHTML='';tags.forEach(t=>{const c=el('span','chip');c.innerHTML=`${t}<button>×</button>`;
+    c.querySelector('button').onclick=()=>{tags.delete(t);render();};chips.appendChild(c);});
+    readout(card,[...tags].join(', ')||'empty');}
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(inp.value);inp.value='';}
+    if(e.key==='Backspace'&&!inp.value&&tags.size){const last=[...tags].pop();tags.delete(last);render();}};
+  box.onclick=()=>inp.focus();
+  box.append(chips,inp);dd.appendChild(box);stage.appendChild(dd);
+}
+
+/* ============ canvas wheel ============ */
+function buildCanvasWheel(stage,card){
+  const items=['Ash','Birch','Cedar','Elm','Fir','Larch','Maple','Oak','Pine','Yew'];
+  const btn=el('button','dd-btn',`<span class="lbl placeholder">Spin to pick…</span><span class="chev"></span>`);btn.type='button';
+  const cv=el('canvas');cv.width=300;cv.height=180;cv.style.width='100%';cv.style.marginTop='6px';cv.style.display='none';
+  const ctx=cv.getContext('2d');let offset=0,target=0,raf=null;const rowH=40,cy=cv.height/2;
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+    for(let i=-2;i<=2;i++){const idx=((Math.round(offset/rowH)+i)%items.length+items.length)%items.length;
+      const y=cy+i*rowH-(offset%rowH);const dist=Math.abs(y-cy);const op=Math.max(0.25,1-dist/110);
+      ctx.fillStyle=`rgba(232,234,240,${op})`;ctx.font=`${i===0?'16':'14'}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      if(i===0)ctx.fillStyle='#ffd24a';ctx.fillText(items[idx],cv.width/2,y);}
+    ctx.strokeStyle='#2a2f3a';ctx.beginPath();ctx.moveTo(0,cy-rowH/2);ctx.lineTo(cv.width,cy-rowH/2);
+    ctx.moveTo(0,cy+rowH/2);ctx.lineTo(cv.width,cy+rowH/2);ctx.stroke();}
+  function current(){return items[((Math.round(offset/rowH))%items.length+items.length)%items.length];}
+  function anim(){offset+=(target-offset)*0.18;if(Math.abs(target-offset)<0.5){offset=target;draw();
+    btn.querySelector('.lbl').outerHTML=`<span class="lbl">${current()}</span>`;readout(card,current());return;}draw();raf=requestAnimationFrame(anim);}
+  let drag=false,sy=0,so=0;
+  cv.onwheel=e=>{e.preventDefault();target+=Math.sign(e.deltaY)*rowH;cancelAnimationFrame(raf);anim();};
+  cv.onmousedown=e=>{drag=true;sy=e.clientY;so=offset;};
+  window.addEventListener('mousemove',e=>{if(!drag)return;offset=so+(sy-e.clientY);draw();});
+  window.addEventListener('mouseup',()=>{if(!drag)return;drag=false;target=Math.round(offset/rowH)*rowH;cancelAnimationFrame(raf);anim();});
+  const dd=el('div','dd');btn.onclick=()=>{const o=cv.style.display==='none';cv.style.display=o?'block':'none';dd.classList.toggle('open',o);if(o){offset=target=0;draw();}};
+  dd.append(btn,cv);stage.appendChild(dd);draw();
+}
+
+/* ============ toggle plumbing ============ */
+let openDD=null;
+function close(){if(openDD){openDD.classList.remove('open');openDD=null;}}
+function wireToggle(dd,btn,menu,onOpen){
+  btn.addEventListener('click',e=>{e.stopPropagation();
+    const isOpen=dd.classList.contains('open');close();
+    if(!isOpen){dd.classList.add('open');openDD=dd;onOpen&&onOpen();}});
+  menu.addEventListener('click',e=>e.stopPropagation());
+}
+document.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
+/* clock */
+const clk=$('#clock');
+setInterval(()=>{clk.textContent=new Date().toLocaleTimeString('en-GB');},1000);
+clk.textContent=new Date().toLocaleTimeString('en-GB');
+</script>
+</body>
+</html>
